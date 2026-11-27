@@ -5,16 +5,16 @@ import { Menu, X } from "lucide-react";
 
 import { WhatsAppIcon, InstagramIcon } from "@/components/site/icons";
 import { WHATSAPP_URL, INSTAGRAM_URL } from "@/components/site/links";
-import heroImg from "@/assets/banheiro_marmore.jpg.asset.json";
-import leandroImg from "@/assets/leandro_original.jpg.asset.json";
-import trituradorImg from "@/assets/triturador.jpg.asset.json";
-import torneiraImg from "@/assets/misturador_cromado.jpg.asset.json";
-import cubaImg from "@/assets/cuba_esculpida.jpg.asset.json";
-import cubasApoioImg from "@/assets/cubas_apoio.jpg.asset.json";
-import cubaDouradaImg from "@/assets/cuba_dourada_marmore.jpg.asset.json";
-import gourmetDouradaImg from "@/assets/cuba_gourmet_dourada.jpg.asset.json";
-import torneiraBancadaImg from "@/assets/torneira_bancada.jpg.asset.json";
-import torneiraGourmetImg from "@/assets/torneira_gourmet.jpg.asset.json";
+import heroImg from "@/assets/banheiro_marmore.jpg";
+import leandroImg from "@/assets/leandro_original.jpg";
+import trituradorImg from "@/assets/triturador.jpg";
+import torneiraImg from "@/assets/misturador_cromado.jpg";
+import cubaImg from "@/assets/cuba_esculpida.jpg";
+import cubasApoioImg from "@/assets/cubas_apoio.jpg";
+import cubaDouradaImg from "@/assets/cuba_dourada_marmore.jpg";
+import gourmetDouradaImg from "@/assets/cuba_gourmet_dourada.jpg";
+import torneiraBancadaImg from "@/assets/torneira_bancada.jpg";
+import torneiraGourmetImg from "@/assets/torneira_gourmet.jpg";
 
 const TITLE = "L.A Reparos Hidráulicos | Assistência técnica hidráulica em Camboriú";
 const DESCRIPTION =
@@ -136,7 +136,7 @@ function Hero() {
   return (
     <section id="inicio" className="relative flex h-svh min-h-[520px] items-center overflow-hidden bg-navy">
       <img
-        src={heroImg.url}
+        src={heroImg}
         alt="Bancada de mármore com duas cubas pretas e metais cromados em banheiro com luz quente"
         className="absolute inset-0 size-full object-cover object-[50%_60%]"
         fetchPriority="high"
@@ -244,7 +244,7 @@ function About() {
       <Container className="grid items-center gap-10 md:grid-cols-[5fr_7fr] md:gap-16">
         <div className="mx-auto w-full max-w-sm md:max-w-none">
           <img
-            src={leandroImg.url}
+            src={leandroImg}
             alt="Leandro Alves, técnico responsável pela L.A Reparos Hidráulicos"
             width={1244}
             height={1265}
@@ -293,7 +293,7 @@ function Disposer() {
         </div>
         <div className="order-1 mx-auto w-full max-w-xs md:order-2 md:max-w-sm">
           <img
-            src={trituradorImg.url}
+            src={trituradorImg}
             alt="Triturador de alimentos instalado sob cuba de cozinha"
             width={894}
             height={1785}
@@ -359,7 +359,7 @@ function Gallery() {
           {photos.map((p) => (
             <figure key={p.alt} className="group break-inside-avoid overflow-hidden rounded-xl">
               <img
-                src={p.img.url}
+                src={p.img}
                 alt={p.alt}
                 width={p.w}
                 height={p.h}
