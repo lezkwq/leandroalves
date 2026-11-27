@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Landing page lives in src/routes/index.tsx with shared bits in src/components/site/; WhatsApp/Instagram URLs only in src/components/site/links.ts so the prefilled message stays in one place.
+- Photos are Lovable Assets pointers in src/assets; crops (watermark, certificate) are done before upload, gallery keeps each photo's natural aspect ratio.
