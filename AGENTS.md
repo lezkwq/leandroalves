@@ -31,4 +31,5 @@ use the editor.
 
 ## Project rules
 - Landing page lives in src/routes/index.tsx with shared bits in src/components/site/; WhatsApp/Instagram URLs only in src/components/site/links.ts so the prefilled message stays in one place.
-- Photos are Lovable Assets pointers in src/assets; crops (watermark, certificate) are done before upload, gallery keeps each photo's natural aspect ratio.
+- Photos are Lovable Assets pointers in src/assets; crops (e.g. watermark) are done before upload; Leandro photo is shown uncropped at user request, gallery keeps each photo's natural aspect ratio.
+- Floating WhatsApp button stays hidden while the hero (#inicio) is on screen, via IntersectionObserver; only one fixed WhatsApp element on mobile.
