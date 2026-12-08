@@ -43,9 +43,9 @@ import cubaDouradaImg from "@/assets/cuba_dourada_marmore.jpg";
 import torneiraBancadaImg from "@/assets/torneira_bancada.jpg";
 import vasoAutomaticoImg from "@/assets/vaso_sanitario_automatico.jpg";
 
-const TITLE = "Instalação hidráulica e de eletrodomésticos em Camboriú | L.A Reparos";
+const TITLE = "L.A Reparos | Assistência técnica hidráulica em Camboriú";
 const DESCRIPTION =
-  "Instalação e manutenção de metais sanitários, louças sanitárias, chuveiros, duchas, banheiras de imersão, purificadores de água e osmose reversa. Instalação de máquinas de lavar, cooktops e trituradores de alimentos em Camboriú, SC.";
+  "Instalação e manutenção de torneiras e louças em Camboriú. Atendimento no local com Leandro, da L.A Reparos Hidráulicos. Peça seu orçamento.";
 
 const getSiteOrigin = createIsomorphicFn()
   .server(() => new URL(getRequest().url).origin)
@@ -168,10 +168,10 @@ function Hero() {
         <div className="max-w-2xl">
           <Eyebrow light>Monte Alegre, Camboriú</Eyebrow>
           <h1 className="text-[2.35rem] font-extrabold leading-[1.08] tracking-tight text-primary-foreground md:text-[3.4rem]">
-            Assistência técnica hidráulica para quem cuida bem da própria casa
+            Assistência técnica hidráulica em Camboriú, com cuidado em cada detalhe
           </h1>
           <p className="mt-5 max-w-xl text-base text-primary-foreground/85 md:text-lg">
-            Triturador, torneira, misturador, cuba ou caixa acoplada. Eu vou até você, explico o que aconteceu e deixo tudo funcionando, com todo o cuidado que o seu acabamento merece.
+            Sou Leandro, da L.A Reparos Hidráulicos, em Monte Alegre, Camboriú. Faço instalação e manutenção de torneiras e louças, além dos serviços de instalação para os equipamentos da sua casa.
           </p>
           <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center">
             <WhatsAppButton size="lg">Pedir orçamento</WhatsAppButton>
