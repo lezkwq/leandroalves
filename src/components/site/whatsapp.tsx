@@ -1,23 +1,8 @@
-import {
-  useEffect,
-  useId,
-  useState,
-  type ReactElement,
-  type ReactNode,
-  type SubmitEvent,
-} from "react";
+import { useId, useState, type ReactNode, type SubmitEvent } from "react";
 
 import { WhatsAppIcon } from "@/components/site/icons";
 import { getWhatsAppUrl } from "@/components/site/links";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -41,7 +26,7 @@ const SERVICES = [
   "Outros",
 ];
 
-function WhatsAppForm({ onSend }: { onSend: () => void }) {
+export function WhatsAppForm() {
   const id = useId();
   const [service, setService] = useState("");
   const isOtherService = service === "Outros";
@@ -58,7 +43,6 @@ function WhatsAppForm({ onSend }: { onSend: () => void }) {
 
     const url = getWhatsAppUrl({ name, location, service: requestedService });
     window.open(url, "_blank", "noopener,noreferrer");
-    onSend();
   }
 
   return (
@@ -116,25 +100,6 @@ function WhatsAppForm({ onSend }: { onSend: () => void }) {
   );
 }
 
-export function WhatsAppDialogTrigger({ children }: { children: ReactElement }) {
-  const [open, setOpen] = useState(false);
-
-  return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="max-h-[calc(100dvh_-_2rem)] w-11/12 overflow-y-auto rounded-lg">
-        <DialogHeader>
-          <DialogTitle>Pedir estimativa</DialogTitle>
-          <DialogDescription>
-            Preencha os dados para iniciar a conversa com o Leandro.
-          </DialogDescription>
-        </DialogHeader>
-        <WhatsAppForm onSend={() => setOpen(false)} />
-      </DialogContent>
-    </Dialog>
-  );
-}
-
 export function WhatsAppButton({
   children,
   size = "md",
@@ -149,45 +114,29 @@ export function WhatsAppButton({
   const sizes = size === "lg" ? "h-14 px-8 text-base" : "h-12 px-6 text-sm";
 
   return (
-    <WhatsAppDialogTrigger>
-      <button
-        type="button"
-        onClick={onClick}
-        className={`inline-flex cursor-pointer items-center justify-center gap-2.5 rounded-full bg-lime font-bold text-lime-foreground shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:brightness-105 ${sizes} ${className}`}
-      >
-        <WhatsAppIcon className="size-5 shrink-0" />
-        {children}
-      </button>
-    </WhatsAppDialogTrigger>
+    <a
+      href="#contato"
+      onClick={onClick}
+      className={`inline-flex cursor-pointer items-center justify-center gap-2.5 rounded-full bg-lime font-bold text-lime-foreground shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:brightness-105 ${sizes} ${className}`}
+    >
+      <WhatsAppIcon className="size-5 shrink-0" />
+      {children}
+    </a>
   );
 }
 
-export function FloatingWhatsApp() {
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    const hero = document.getElementById("inicio");
-    if (!hero) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => setVisible(!(entry?.isIntersecting ?? true)),
-      { threshold: 0 },
-    );
-    observer.observe(hero);
-    return () => observer.disconnect();
-  }, []);
-
+export function FloatingWhatsApp({ visible }: { visible: boolean }) {
   return (
-    <WhatsAppDialogTrigger>
-      <button
-        type="button"
-        aria-label="Pedir estimativa no WhatsApp"
-        aria-hidden={!visible}
-        tabIndex={visible ? 0 : -1}
-        style={{ bottom: "max(1.25rem, env(safe-area-inset-bottom))" }}
-        className={`fixed right-5 z-50 flex h-14 cursor-pointer items-center gap-2 rounded-full bg-lime px-5 font-bold text-lime-foreground shadow-lg transition-all duration-300 md:w-14 md:justify-center md:px-0 ${visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-4 opacity-0"}`}
-      >
-        <WhatsAppIcon className="size-6 shrink-0" />
-        <span className="md:hidden">Pedir estimativa</span>
-      </button>
-    </WhatsAppDialogTrigger>
+    <a
+      href="#contato"
+      aria-label="Pedir orçamento"
+      aria-hidden={!visible}
+      tabIndex={visible ? 0 : -1}
+      style={{ bottom: "max(1.25rem, env(safe-area-inset-bottom))" }}
+      className={`fixed right-5 z-50 flex h-14 cursor-pointer items-center gap-2 rounded-full bg-lime px-5 font-bold text-lime-foreground shadow-lg transition-all duration-300 md:w-14 md:justify-center md:px-0 ${visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-4 opacity-0"}`}
+    >
+      <WhatsAppIcon className="size-6 shrink-0" />
+      <span className="md:hidden">Pedir orçamento</span>
+    </a>
   );
 }

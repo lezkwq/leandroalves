@@ -20,11 +20,19 @@ import {
   WashingMachineIcon,
   XIcon,
 } from "@phosphor-icons/react";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { WhatsAppIcon, InstagramIcon } from "@/components/site/icons";
 import { INSTAGRAM_URL } from "@/components/site/links";
-import { FloatingWhatsApp, WhatsAppButton, WhatsAppDialogTrigger } from "@/components/site/whatsapp";
+import {
+  Carousel,
+  type CarouselApi,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@/components/ui/carousel";
+import { FloatingWhatsApp, WhatsAppButton, WhatsAppForm } from "@/components/site/whatsapp";
 import heroImg from "@/assets/banheiro_marmore.jpg";
 import leandroImg from "@/assets/leandro_original.jpg";
 import logoImg from "@/assets/logo-la-reparos.png";
@@ -32,9 +40,7 @@ import torneiraImg from "@/assets/misturador_cromado.jpg";
 import cubaImg from "@/assets/cuba_esculpida.jpg";
 import cubasApoioImg from "@/assets/cubas_apoio.jpg";
 import cubaDouradaImg from "@/assets/cuba_dourada_marmore.jpg";
-import gourmetDouradaImg from "@/assets/cuba_gourmet_dourada.jpg";
 import torneiraBancadaImg from "@/assets/torneira_bancada.jpg";
-import torneiraGourmetImg from "@/assets/torneira_gourmet.jpg";
 import vasoAutomaticoImg from "@/assets/vaso_sanitario_automatico.jpg";
 
 const TITLE = "Instalação hidráulica e de eletrodomésticos em Camboriú | L.A Reparos";
@@ -95,12 +101,13 @@ const NAV = [
   { href: "#servicos", label: "Serviços" },
   { href: "#trabalhos", label: "Trabalhos" },
   { href: "#como-funciona", label: "Como funciona" },
+  { href: "#contato", label: "Contato" },
 ];
 
-function Header() {
+function Header({ heroInView }: { heroInView: boolean }) {
   const [open, setOpen] = useState(false);
   return (
-    <header className="fixed inset-x-0 top-0 z-40 bg-navy/85 backdrop-blur-md">
+    <header className={`fixed inset-x-0 top-0 z-40 ${heroInView ? "bg-transparent" : "bg-navy/85 backdrop-blur-md"}`}>
       <Container className="flex h-16 items-center justify-between gap-3 md:h-20">
         <a href="#inicio" className="flex min-w-0 items-center gap-2 font-display text-base font-extrabold text-primary-foreground md:text-xl">
           <img src={logoImg} alt="" width={36} height={36} className="hidden size-8 shrink-0 rounded-md min-[380px]:block md:size-9" />
@@ -113,7 +120,7 @@ function Header() {
         </nav>
         <div className="flex shrink-0 items-center gap-2">
           <WhatsAppButton className="h-11 w-11 shrink-0 px-0 sm:w-auto sm:px-5" onClick={() => setOpen(false)}>
-            <span className="sr-only sm:not-sr-only">Chamar no WhatsApp</span>
+            <span className="sr-only sm:not-sr-only">Pedir orçamento</span>
           </WhatsAppButton>
           <button
             type="button"
@@ -126,7 +133,7 @@ function Header() {
           </button>
         </div>
       </Container>
-      <div className={`grid transition-[grid-template-rows] duration-300 lg:hidden ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
+      <div className={`grid transition-[grid-template-rows] duration-300 lg:hidden ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"} ${heroInView ? "bg-navy/85 backdrop-blur-md" : ""}`}>
         <nav className="overflow-hidden">
           <Container className="flex flex-col pb-4">
             {NAV.map((n) => (
@@ -167,7 +174,7 @@ function Hero() {
             Triturador, torneira, misturador, cuba ou caixa acoplada. Eu vou até você, explico o que aconteceu e deixo tudo funcionando, com todo o cuidado que o seu acabamento merece.
           </p>
           <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center">
-            <WhatsAppButton size="lg">Pedir estimativa</WhatsAppButton>
+            <WhatsAppButton size="lg">Pedir orçamento</WhatsAppButton>
             <p className="flex items-center gap-2 text-sm text-primary-foreground/80">
               <StarIcon aria-hidden="true" weight="duotone" className="size-4 text-lime" /> 5,0 no Google com 14 avaliações
             </p>
@@ -201,47 +208,119 @@ function CredBar() {
 const reviews = [
   {
     name: "Silvia Dias",
+    localGuide: true,
     text: "Atendimento excelente. Estava com dificuldade pra achar assistência técnica autorizada na minha cidade para consertar meu triturador de alimentos. Em uma pesquisa no Google encontrei a L A Reparos e fiquei muito satisfeita com o serviço.",
   },
   {
     name: "Gabriela Bueno",
+    localGuide: true,
     text: "Leandro é muito profissional, educado, eficiente, explica tudo direitinho e cobra um preço justo. Sempre recomendo!",
   },
   {
     name: "Alan Leal",
+    localGuide: true,
     text: "Grande profissional, zeloso com os matérias organizado com suas ferramentas, e soube tirar todas as dúvidas técnicas que tive\nAlém de aplicar valores dentro do mercado\nIndico como um excelente profissional",
+  },
+  {
+    name: "Carmen Megier",
+    localGuide: false,
+    text: "Excelente profissional! Trabalho muito bem feito, com cuidado e capricho! Além de ser muito simpático, gentil e educado! Nota 10, recomendo com certeza!",
+  },
+  {
+    name: "Lídia Roberto",
+    localGuide: false,
+    text: "Gostei muito do atendimento. Excelente profissional, desde o primeiro contato foi muito atencioso. Executou a manutenção nas caixas acopladas dos vasos sanitários perfeitamente.",
+  },
+  {
+    name: "Sidney Scheinkman",
+    localGuide: false,
+    text: "Leandro, um excelente profissional e também uma excelente pessoa. Parabéns",
+  },
+  {
+    name: "André Moreira Cesar",
+    localGuide: true,
+    text: "Ótimos serviços, pontual, extremamente profissional. Recomendo",
+  },
+  {
+    name: "Adriana Anacles",
+    localGuide: true,
+    text: "Excelente profissional, competente e pontual",
+  },
+  {
+    name: "João Ribeiro",
+    localGuide: false,
+    text: "Excelente trabalho!",
   },
 ];
 
 function Reviews() {
+  const [api, setApi] = useState<CarouselApi>();
+  const [selected, setSelected] = useState(0);
+
+  useEffect(() => {
+    if (!api) return;
+    const updateSelected = () => setSelected(api.selectedScrollSnap());
+    updateSelected();
+    api.on("select", updateSelected);
+    api.on("reInit", updateSelected);
+    return () => {
+      api.off("select", updateSelected);
+      api.off("reInit", updateSelected);
+    };
+  }, [api]);
+
   return (
     <section className="bg-surface py-14 md:py-24">
       <Container>
         <div className="mx-auto max-w-2xl text-center">
           <Eyebrow>Avaliações no Google</Eyebrow>
-          <h2 className="text-3xl font-extrabold leading-tight tracking-tight md:text-[2.25rem]">
+          <h2 id="titulo-avaliacoes" className="text-3xl font-extrabold leading-tight tracking-tight md:text-[2.25rem]">
             Quem já chamou conta como foi
           </h2>
           <p className="mt-4 text-muted-foreground">Nota 5,0 com 14 avaliações. Muito obrigado a cada cliente que tirou um tempo para escrever.</p>
         </div>
-        <div className="mt-12 grid gap-6 md:grid-cols-3">
-          {reviews.map((r) => (
-            <figure key={r.name} className="flex flex-col rounded-xl border border-border bg-card p-6 shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-transform duration-300 hover:-translate-y-1">
-              <div className="flex gap-1" aria-label="5 estrelas">
-                {[0, 1, 2, 3, 4].map((i) => (
-                  <StarIcon key={i} aria-hidden="true" weight="duotone" className="size-4 text-brand" />
-                ))}
-              </div>
-              <blockquote className="mt-4 grow whitespace-pre-line text-base leading-relaxed md:text-[15px] text-foreground">
-                “{r.text}”
-              </blockquote>
-              <figcaption className="mt-6 border-t border-border pt-4">
-                <p className="font-display font-bold">{r.name}</p>
-                <p className="text-xs text-muted-foreground">Local Guide no Google</p>
-              </figcaption>
-            </figure>
-          ))}
-        </div>
+        <Carousel
+          aria-labelledby="titulo-avaliacoes"
+          aria-roledescription="carrossel"
+          className="mx-auto mt-12 max-w-2xl"
+          opts={{ loop: true }}
+          setApi={setApi}
+        >
+          <CarouselContent className="touch-pan-y">
+            {reviews.map((review, index) => (
+              <CarouselItem
+                key={review.name}
+                aria-hidden={index !== selected}
+                aria-label={`${index + 1} de ${reviews.length}`}
+                aria-roledescription="avaliação"
+              >
+                <figure className="flex h-full flex-col rounded-xl border border-border bg-card p-6 shadow-[0_1px_2px_rgb(0_0_0/0.04)]">
+                  <div className="flex gap-1" role="img" aria-label="5 estrelas">
+                    {[0, 1, 2, 3, 4].map((i) => (
+                      <StarIcon key={i} aria-hidden="true" weight="duotone" className="size-4 text-brand" />
+                    ))}
+                  </div>
+                  <blockquote className="mt-4 grow whitespace-pre-line text-base leading-relaxed text-foreground">
+                    “{review.text}”
+                  </blockquote>
+                  <figcaption className="mt-6 border-t border-border pt-4">
+                    <p className="font-display font-bold">{review.name}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {review.localGuide ? "Local Guide no Google" : "avaliação no Google"}
+                    </p>
+                  </figcaption>
+                </figure>
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+          <div className="mt-5 flex justify-center gap-3">
+            <CarouselPrevious aria-label="Avaliação anterior" className="static size-11 translate-y-0" />
+            <CarouselNext aria-label="Próxima avaliação" className="static size-11 translate-y-0" />
+          </div>
+          <p className="sr-only" role="status">
+            Avaliação {selected + 1} de {reviews.length}
+          </p>
+        </Carousel>
       </Container>
     </section>
   );
@@ -306,7 +385,7 @@ function Disposer() {
           <p className="mt-5 text-base text-primary-foreground/85">
             Faço o atendimento no local, com instalação e manutenção de torneiras de bancada e de piso.
           </p>
-          <WhatsAppButton className="mt-9">Pedir estimativa para torneiras</WhatsAppButton>
+          <WhatsAppButton className="mt-9">Pedir orçamento para torneiras</WhatsAppButton>
         </div>
         <div className="order-1 mx-auto w-full max-w-xs md:order-2 md:max-w-sm">
           <img
@@ -384,11 +463,9 @@ function Services() {
 function Gallery() {
   const photos = [
     { img: cubaDouradaImg, w: 720, h: 1400, alt: "Cuba branca dupla com torneira gourmet dourada e bancada de mármore" },
-    { img: torneiraGourmetImg, w: 1117, h: 1408, alt: "Torneira gourmet cromada sobre cuba de inox e granito preto" },
     { img: cubaImg, w: 592, h: 592, alt: "Cuba esculpida em mármore com metais em tom dourado" },
     { img: torneiraBancadaImg, w: 845, h: 1862, alt: "Misturador cromado de alavanca em bancada de quartzo" },
     { img: heroImg, w: 1111, h: 1415, alt: "Banheiro com duas cubas pretas e espelhos ovais em parede de mármore" },
-    { img: gourmetDouradaImg, w: 480, h: 854, alt: "Cuba gourmet dourada com torneira de ducha em bancada clara" },
     { img: cubasApoioImg, w: 1425, h: 1104, alt: "Duas cubas de apoio com torneiras cromadas e luz quente" },
     { img: torneiraImg, w: 1061, h: 1483, alt: "Detalhe de misturador cromado e ducha em bancada de mármore" },
     { img: vasoAutomaticoImg, w: 1254, h: 1254, alt: "Vaso sanitário automático branco com iluminação azul e controle remoto na parede" },
@@ -454,10 +531,63 @@ function Steps() {
 }
 
 function Contact() {
+  useEffect(() => {
+    const section = document.getElementById("contato");
+    const nameInput = section?.querySelector<HTMLInputElement>('input[name="name"]');
+    if (!section || !nameInput) return;
+
+    let focusTimer: number | undefined;
+
+    const stopWaiting = () => {
+      window.clearTimeout(focusTimer);
+      document.removeEventListener("scroll", scheduleFocus);
+      document.removeEventListener("scrollend", handleScrollEnd);
+    };
+
+    const focusName = () => {
+      stopWaiting();
+      if (window.location.hash !== "#contato") return;
+
+      const { top, bottom } = section.getBoundingClientRect();
+      if (top >= window.innerHeight || bottom <= 0) return;
+
+      nameInput.scrollIntoView({ block: "nearest", behavior: "instant" });
+      nameInput.focus({ preventScroll: true });
+    };
+
+    const scheduleFocus = () => {
+      window.clearTimeout(focusTimer);
+      // Also covers browsers without scrollend and clicks that need no scrolling.
+      focusTimer = window.setTimeout(focusName, 150);
+    };
+
+    const handleScrollEnd = () => {
+      const anchorOffset = Number.parseFloat(window.getComputedStyle(section).scrollMarginTop);
+      // A previous scroll may finish before the anchor has started moving into view.
+      if (Math.abs(section.getBoundingClientRect().top - anchorOffset) < 2) focusName();
+    };
+
+    function handleContactClick(event: MouseEvent) {
+      if (event.defaultPrevented || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (!(event.target instanceof Element) || !event.target.closest('a[href="#contato"]')) return;
+
+      stopWaiting();
+      document.addEventListener("scroll", scheduleFocus, { passive: true });
+      document.addEventListener("scrollend", handleScrollEnd);
+      scheduleFocus();
+    }
+
+    document.addEventListener("click", handleContactClick);
+    return () => {
+      document.removeEventListener("click", handleContactClick);
+      stopWaiting();
+    };
+  }, []);
+
   return (
-    <section id="contato" className="bg-surface py-14 md:py-24">
+    <section id="contato" className="scroll-mt-20 bg-surface py-14 md:py-24">
       <Container>
-        <div className="grid items-center gap-8 overflow-hidden rounded-2xl bg-brand p-8 text-primary-foreground md:grid-cols-[3fr_2fr] md:p-14">
+        <div className="grid items-center gap-8 rounded-2xl bg-brand p-6 text-primary-foreground sm:p-8 md:grid-cols-2 md:p-10 lg:grid-cols-[3fr_2fr] lg:p-14">
           <div>
             <h2 className="text-3xl font-extrabold leading-tight tracking-tight md:text-[2.25rem]">Vamos resolver isso juntos?</h2>
             <p className="mt-4 max-w-lg text-primary-foreground/85">
@@ -466,18 +596,21 @@ function Contact() {
             <p className="mt-6 flex items-center gap-2 text-sm font-medium">
               <MapPinIcon aria-hidden="true" weight="light" className="size-4 text-lime" /> Monte Alegre, Camboriú, SC
             </p>
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <WhatsAppButton size="lg">Pedir orçamento</WhatsAppButton>
+              <a
+                href={INSTAGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram do Leandro"
+                className="flex size-12 shrink-0 items-center justify-center rounded-full border border-primary-foreground/30 transition-colors hover:bg-primary-foreground/10"
+              >
+                <InstagramIcon className="size-5" />
+              </a>
+            </div>
           </div>
-          <div className="flex flex-col items-start gap-5 md:items-end">
-            <WhatsAppButton size="lg" className="w-full sm:w-auto">Chamar no WhatsApp</WhatsAppButton>
-            <a
-              href={INSTAGRAM_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Instagram do Leandro"
-              className="flex size-12 items-center justify-center rounded-full border border-primary-foreground/30 transition-colors hover:bg-primary-foreground/10"
-            >
-              <InstagramIcon className="size-5" />
-            </a>
+          <div className="min-w-0 rounded-xl bg-card p-4 text-card-foreground sm:p-6">
+            <WhatsAppForm />
           </div>
         </div>
       </Container>
@@ -487,21 +620,32 @@ function Contact() {
 
 function Footer() {
   return (
-    <footer style={{ paddingBottom: "calc(7rem + env(safe-area-inset-bottom))" }} className="bg-navy pt-10 md:!pb-10 text-primary-foreground md:pb-10">
-      <Container className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-        <div>
+    <footer className="bg-navy pt-10 pb-[calc(7rem_+_env(safe-area-inset-bottom))] text-primary-foreground md:pb-10">
+      <Container className="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-[2fr_1fr_1fr]">
+        <div className="col-span-2 md:col-span-1">
           <p className="font-display text-lg font-extrabold">L.A Reparos Hidráulicos</p>
           <p className="mt-1 text-sm text-primary-foreground/60">Camboriú, SC</p>
         </div>
-        <div className="flex gap-3">
-          <WhatsAppDialogTrigger>
-            <button type="button" aria-label="WhatsApp" className="flex size-10 cursor-pointer items-center justify-center rounded-full bg-primary-foreground/10 transition-colors hover:bg-primary-foreground/20">
+        <nav aria-labelledby="footer-navigation">
+          <h2 id="footer-navigation" className="font-display text-sm font-bold">Navegação</h2>
+          <ul className="mt-4 space-y-3 text-sm text-primary-foreground/80">
+            {NAV.map(({ href, label }) => (
+              <li key={href}>
+                <a href={href} className="transition-colors hover:text-primary-foreground">{label}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div>
+          <h2 className="font-display text-sm font-bold">Contato</h2>
+          <div className="mt-4 flex gap-3">
+            <a href="#contato" aria-label="Pedir orçamento pelo WhatsApp" className="flex size-10 items-center justify-center rounded-full bg-primary-foreground/10 transition-colors hover:bg-primary-foreground/20">
               <WhatsAppIcon className="size-5" />
-            </button>
-          </WhatsAppDialogTrigger>
-          <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="flex size-10 items-center justify-center rounded-full bg-primary-foreground/10 transition-colors hover:bg-primary-foreground/20">
-            <InstagramIcon className="size-5" />
-          </a>
+            </a>
+            <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="flex size-10 items-center justify-center rounded-full bg-primary-foreground/10 transition-colors hover:bg-primary-foreground/20">
+              <InstagramIcon className="size-5" />
+            </a>
+          </div>
         </div>
       </Container>
       <Container>
@@ -512,9 +656,22 @@ function Footer() {
 }
 
 function Index() {
+  const [heroInView, setHeroInView] = useState(true);
+
+  useEffect(() => {
+    const hero = document.getElementById("inicio");
+    if (!hero || typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(([entry]) => setHeroInView(entry?.isIntersecting ?? true), {
+      threshold: 0,
+    });
+    observer.observe(hero);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <>
-      <Header />
+      <Header heroInView={heroInView} />
       <main>
         <Hero />
         <Reviews />
@@ -527,7 +684,7 @@ function Index() {
         <Contact />
       </main>
       <Footer />
-      <FloatingWhatsApp />
+      <FloatingWhatsApp visible={!heroInView} />
     </>
   );
 }
