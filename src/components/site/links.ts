@@ -12,3 +12,4 @@ export function getWhatsAppUrl({
 }
 
 export const INSTAGRAM_URL = "https://instagram.com/leandroalves.rhoficial";
+export const PHONE_URL = "tel:+5547997618560";

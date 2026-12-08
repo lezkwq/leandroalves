@@ -10,7 +10,6 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
-import logoImg from "@/assets/logo-la-reparos.png";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
@@ -85,6 +84,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "L.A Reparos Hidráulicos | Assistência técnica em Camboriú" },
       { name: "description", content: "Assistência técnica hidráulica residencial em Camboriú, SC." },
       { name: "author", content: "L.A Reparos Hidráulicos" },
+      { name: "theme-color", content: "#00388F" },
       { property: "og:title", content: "L.A Reparos Hidráulicos" },
       { property: "og:description", content: "Assistência técnica hidráulica residencial em Camboriú, SC." },
       { property: "og:type", content: "website" },
@@ -95,7 +95,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: logoImg, type: "image/png" },
+      { rel: "icon", href: "/favicon.ico", sizes: "any" },
+      { rel: "icon", href: "/favicon.png", type: "image/png", sizes: "64x64" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png", sizes: "180x180" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {

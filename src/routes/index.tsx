@@ -1,6 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { createIsomorphicFn } from "@tanstack/react-start";
-import { getRequest } from "@tanstack/react-start/server";
 import {
   CameraIcon,
   ChatTextIcon,
@@ -23,7 +21,7 @@ import {
 import { useEffect, useState, type ReactNode } from "react";
 
 import { WhatsAppIcon, InstagramIcon } from "@/components/site/icons";
-import { INSTAGRAM_URL } from "@/components/site/links";
+import { INSTAGRAM_URL, PHONE_URL } from "@/components/site/links";
 import {
   Carousel,
   type CarouselApi,
@@ -47,14 +45,17 @@ const TITLE = "L.A Reparos | Assistência técnica hidráulica em Camboriú";
 const DESCRIPTION =
   "Instalação e manutenção de torneiras e louças em Camboriú. Atendimento no local com Leandro, da L.A Reparos Hidráulicos. Peça seu orçamento.";
 
-const getSiteOrigin = createIsomorphicFn()
-  .server(() => new URL(getRequest().url).origin)
-  .client(() => window.location.origin);
+const SITE_URL = "https://www.leandroalvesrh.com.br/";
+const OG_IMAGE = new URL("og-image.png", SITE_URL).href;
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Plumber",
+  "@id": `${SITE_URL}#negocio`,
   name: "L.A Reparos Hidráulicos",
+  url: SITE_URL,
+  image: [new URL(heroImg, SITE_URL).href],
+  logo: new URL(logoImg, SITE_URL).href,
   description: DESCRIPTION,
   telephone: "+5547997618560",
   address: {
@@ -66,7 +67,19 @@ const jsonLd = {
   },
   areaServed: "Camboriú, SC",
   sameAs: [INSTAGRAM_URL],
-  aggregateRating: { "@type": "AggregateRating", ratingValue: "5.0", reviewCount: "14" },
+  hasOfferCatalog: {
+    "@type": "OfferCatalog",
+    name: "Serviços da L.A Reparos Hidráulicos",
+    itemListElement: [
+      { name: "Instalação e manutenção de torneiras", description: "Atendimento no local para torneiras de bancada e de piso." },
+      { name: "Louças e metais sanitários", description: "Instalação e manutenção de louças sanitárias (caixa acoplada, monobloco e automático) e de metais como papeleira, cabide e toalheiro." },
+      { name: "Duchas, chuveiros e banheira de imersão", description: "Instalação de duchas e chuveiros a gás e elétricos e de banheira de imersão." },
+      { name: "Purificadores e osmose reversa", description: "Instalação e manutenção de purificadores de água e de osmose reversa." },
+      { name: "Triturador de alimentos", description: "Instalação de triturador de alimentos." },
+      { name: "Máquinas de lavar", description: "Instalação de máquinas de lavar roupa e louça." },
+      { name: "Cooktop e fogão a gás", description: "Instalação de cooktop e fogões a gás." },
+    ].map((service) => ({ "@type": "Offer", itemOffered: { "@type": "Service", ...service } })),
+  },
 };
 
 export const Route = createFileRoute("/")({
@@ -74,15 +87,24 @@ export const Route = createFileRoute("/")({
     meta: [
       { title: TITLE },
       { name: "description", content: DESCRIPTION },
+      { name: "robots", content: "index, follow, max-image-preview:large" },
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESCRIPTION },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "/" },
-      { property: "og:image", content: new URL(logoImg, getSiteOrigin()).href },
+      { property: "og:url", content: SITE_URL },
+      { property: "og:site_name", content: "L.A Reparos Hidráulicos" },
+      { property: "og:locale", content: "pt_BR" },
+      { property: "og:image", content: OG_IMAGE },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
       { property: "og:image:alt", content: "Logo da L.A Reparos Hidráulicos" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: TITLE },
+      { name: "twitter:description", content: DESCRIPTION },
+      { name: "twitter:image", content: OG_IMAGE },
+      { name: "twitter:image:alt", content: "Logo da L.A Reparos Hidráulicos" },
     ],
-    links: [{ rel: "canonical", href: "/" }],
+    links: [{ rel: "canonical", href: SITE_URL }],
     scripts: [{ type: "application/ld+json", children: JSON.stringify(jsonLd) }],
   }),
   component: Index,
@@ -110,7 +132,7 @@ function Header({ heroInView }: { heroInView: boolean }) {
     <header className={`fixed inset-x-0 top-0 z-40 ${heroInView ? "bg-transparent" : "bg-navy/85 backdrop-blur-md"}`}>
       <Container className="flex h-16 items-center justify-between gap-3 md:h-20">
         <a href="#inicio" className="flex min-w-0 items-center gap-2 font-display text-base font-extrabold text-primary-foreground md:text-xl">
-          <img src={logoImg} alt="" width={36} height={36} className="hidden size-8 shrink-0 rounded-md min-[380px]:block md:size-9" />
+          <img src="/favicon.png" alt="" width={36} height={36} className="hidden size-8 shrink-0 rounded-md min-[380px]:block md:size-9" />
           <span className="truncate">L.A <span className="font-semibold opacity-80">Reparos Hidráulicos</span></span>
         </a>
         <nav className="hidden items-center gap-8 text-sm font-medium text-primary-foreground/80 lg:flex">
@@ -162,6 +184,8 @@ function Hero() {
         className="absolute inset-0 size-full object-cover object-[50%_60%]"
         fetchPriority="high"
         loading="eager"
+        width={1111}
+        height={1415}
       />
       <div className="absolute inset-0 bg-navy/70" />
       <Container className="relative pt-16">
@@ -624,7 +648,10 @@ function Footer() {
       <Container className="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-[2fr_1fr_1fr]">
         <div className="col-span-2 md:col-span-1">
           <p className="font-display text-lg font-extrabold">L.A Reparos Hidráulicos</p>
-          <p className="mt-1 text-sm text-primary-foreground/60">Camboriú, SC</p>
+          <address className="mt-1 text-sm not-italic text-primary-foreground/60">
+            Monte Alegre, Camboriú, SC
+            <a href={PHONE_URL} className="mt-2 block transition-colors hover:text-primary-foreground">+55 (47) 99761-8560</a>
+          </address>
         </div>
         <nav aria-labelledby="footer-navigation">
           <h2 id="footer-navigation" className="font-display text-sm font-bold">Navegação</h2>
