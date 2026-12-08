@@ -1,6 +1,6 @@
 import * as React from "react";
 import * as RadioGroupPrimitive from "@radix-ui/react-radio-group";
-import { Circle } from "lucide-react";
+import { CircleIcon } from "@phosphor-icons/react";
 
 import { cn } from "@/lib/utils";
 
@@ -26,7 +26,7 @@ const RadioGroupItem = React.forwardRef<
       {...props}
     >
       <RadioGroupPrimitive.Indicator className="flex items-center justify-center">
-        <Circle className="h-3.5 w-3.5 fill-primary" />
+        <CircleIcon weight="duotone" className="h-3.5 w-3.5 text-primary [&>path:first-child]:opacity-100" />
       </RadioGroupPrimitive.Indicator>
     </RadioGroupPrimitive.Item>
   );

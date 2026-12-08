@@ -1,13 +1,33 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Star, MapPin, MessageSquareText, CreditCard, Camera, Home, ShieldCheck, Lightbulb, Sparkles, ShowerHead, Bath, Toilet } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
-import { Menu, X } from "lucide-react";
+import { createIsomorphicFn } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/react-start/server";
+import {
+  CameraIcon,
+  ChatTextIcon,
+  CreditCardIcon,
+  DropIcon,
+  FlameIcon,
+  ForkKnifeIcon,
+  HouseIcon,
+  LightbulbIcon,
+  ListIcon,
+  MapPinIcon,
+  ShieldCheckIcon,
+  ShowerIcon,
+  SparkleIcon,
+  StarIcon,
+  ToiletIcon,
+  WashingMachineIcon,
+  XIcon,
+} from "@phosphor-icons/react";
+import { useState, type ReactNode } from "react";
 
 import { WhatsAppIcon, InstagramIcon } from "@/components/site/icons";
-import { WHATSAPP_URL, INSTAGRAM_URL } from "@/components/site/links";
+import { INSTAGRAM_URL } from "@/components/site/links";
+import { FloatingWhatsApp, WhatsAppButton, WhatsAppDialogTrigger } from "@/components/site/whatsapp";
 import heroImg from "@/assets/banheiro_marmore.jpg";
 import leandroImg from "@/assets/leandro_original.jpg";
-import trituradorImg from "@/assets/triturador.jpg";
+import logoImg from "@/assets/logo-la-reparos.png";
 import torneiraImg from "@/assets/misturador_cromado.jpg";
 import cubaImg from "@/assets/cuba_esculpida.jpg";
 import cubasApoioImg from "@/assets/cubas_apoio.jpg";
@@ -15,15 +35,21 @@ import cubaDouradaImg from "@/assets/cuba_dourada_marmore.jpg";
 import gourmetDouradaImg from "@/assets/cuba_gourmet_dourada.jpg";
 import torneiraBancadaImg from "@/assets/torneira_bancada.jpg";
 import torneiraGourmetImg from "@/assets/torneira_gourmet.jpg";
+import vasoAutomaticoImg from "@/assets/vaso_sanitario_automatico.jpg";
 
-const TITLE = "L.A Reparos Hidráulicos | Assistência técnica hidráulica em Camboriú";
+const TITLE = "Instalação hidráulica e de eletrodomésticos em Camboriú | L.A Reparos";
 const DESCRIPTION =
-  "Assistência técnica e instalação de trituradores de alimentos, torneiras, misturadores, cubas e caixas acopladas em Camboriú, SC. Estimativa online pelo WhatsApp.";
+  "Instalação e manutenção de metais sanitários, louças sanitárias, chuveiros, duchas, banheiras de imersão, purificadores de água e osmose reversa. Instalação de máquinas de lavar, cooktops e trituradores de alimentos em Camboriú, SC.";
+
+const getSiteOrigin = createIsomorphicFn()
+  .server(() => new URL(getRequest().url).origin)
+  .client(() => window.location.origin);
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Plumber",
   name: "L.A Reparos Hidráulicos",
+  description: DESCRIPTION,
   telephone: "+5547997618560",
   address: {
     "@type": "PostalAddress",
@@ -33,7 +59,7 @@ const jsonLd = {
     addressCountry: "BR",
   },
   areaServed: "Camboriú, SC",
-  sameAs: ["https://instagram.com/leandroalves.rhoficial"],
+  sameAs: [INSTAGRAM_URL],
   aggregateRating: { "@type": "AggregateRating", ratingValue: "5.0", reviewCount: "14" },
 };
 
@@ -46,6 +72,8 @@ export const Route = createFileRoute("/")({
       { property: "og:description", content: DESCRIPTION },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "/" },
+      { property: "og:image", content: new URL(logoImg, getSiteOrigin()).href },
+      { property: "og:image:alt", content: "Logo da L.A Reparos Hidráulicos" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [{ rel: "canonical", href: "/" }],
@@ -56,21 +84,6 @@ export const Route = createFileRoute("/")({
 
 function Container({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <div className={`mx-auto w-full max-w-[1180px] px-5 md:px-8 ${className}`}>{children}</div>;
-}
-
-function WhatsAppButton({ children, size = "md", className = "" }: { children: ReactNode; size?: "md" | "lg"; className?: string }) {
-  const sizes = size === "lg" ? "h-14 px-8 text-base" : "h-12 px-6 text-sm";
-  return (
-    <a
-      href={WHATSAPP_URL}
-      target="_blank"
-      rel="noopener noreferrer"
-      className={`inline-flex items-center justify-center gap-2.5 rounded-full bg-lime font-bold text-lime-foreground shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:brightness-105 ${sizes} ${className}`}
-    >
-      <WhatsAppIcon className="size-5 shrink-0" />
-      {children}
-    </a>
-  );
 }
 
 function Eyebrow({ children, light = false }: { children: ReactNode; light?: boolean }) {
@@ -89,8 +102,9 @@ function Header() {
   return (
     <header className="fixed inset-x-0 top-0 z-40 bg-navy/85 backdrop-blur-md">
       <Container className="flex h-16 items-center justify-between gap-3 md:h-20">
-        <a href="#inicio" className="min-w-0 truncate whitespace-nowrap font-display text-base font-extrabold text-primary-foreground md:text-xl">
-          L.A <span className="font-semibold opacity-80">Reparos Hidráulicos</span>
+        <a href="#inicio" className="flex min-w-0 items-center gap-2 font-display text-base font-extrabold text-primary-foreground md:text-xl">
+          <img src={logoImg} alt="" width={36} height={36} className="hidden size-8 shrink-0 rounded-md min-[380px]:block md:size-9" />
+          <span className="truncate">L.A <span className="font-semibold opacity-80">Reparos Hidráulicos</span></span>
         </a>
         <nav className="hidden items-center gap-8 text-sm font-medium text-primary-foreground/80 lg:flex">
           {NAV.map((n) => (
@@ -98,7 +112,7 @@ function Header() {
           ))}
         </nav>
         <div className="flex shrink-0 items-center gap-2">
-          <WhatsAppButton className="h-11 w-11 shrink-0 px-0 sm:w-auto sm:px-5">
+          <WhatsAppButton className="h-11 w-11 shrink-0 px-0 sm:w-auto sm:px-5" onClick={() => setOpen(false)}>
             <span className="sr-only sm:not-sr-only">Chamar no WhatsApp</span>
           </WhatsAppButton>
           <button
@@ -108,7 +122,7 @@ function Header() {
             aria-expanded={open}
             className="flex size-11 items-center justify-center rounded-full text-primary-foreground transition-colors hover:bg-primary-foreground/10 lg:hidden"
           >
-            {open ? <X className="size-6" /> : <Menu className="size-6" />}
+            {open ? <XIcon aria-hidden="true" weight="light" className="size-6" /> : <ListIcon aria-hidden="true" weight="light" className="size-6" />}
           </button>
         </div>
       </Container>
@@ -155,7 +169,7 @@ function Hero() {
           <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center">
             <WhatsAppButton size="lg">Pedir estimativa</WhatsAppButton>
             <p className="flex items-center gap-2 text-sm text-primary-foreground/80">
-              <Star className="size-4 fill-lime text-lime" /> 5,0 no Google com 14 avaliações
+              <StarIcon aria-hidden="true" weight="duotone" className="size-4 text-lime" /> 5,0 no Google com 14 avaliações
             </p>
           </div>
         </div>
@@ -166,17 +180,17 @@ function Hero() {
 
 function CredBar() {
   const items = [
-    { icon: Star, text: "5,0 no Google, 14 avaliações" },
-    { icon: Home, text: "Atendimento no local" },
-    { icon: MessageSquareText, text: "Estimativa online" },
-    { icon: CreditCard, text: "Cartão e aproximação" },
+    { icon: StarIcon, text: "5,0 no Google, 14 avaliações" },
+    { icon: HouseIcon, text: "Atendimento no local" },
+    { icon: ChatTextIcon, text: "Estimativa online" },
+    { icon: CreditCardIcon, text: "Cartão, Pix e dinheiro" },
   ];
   return (
     <div className="bg-lime text-lime-foreground">
       <Container className="grid grid-cols-2 gap-x-4 gap-y-3 py-5 md:flex md:justify-between">
         {items.map(({ icon: Icon, text }) => (
           <div key={text} className="flex items-center gap-2 text-[13px] font-semibold md:text-sm">
-            <Icon className="size-4 shrink-0" /> <span className="min-w-0">{text}</span>
+            <Icon aria-hidden="true" weight="light" className="size-4 shrink-0" /> <span className="min-w-0">{text}</span>
           </div>
         ))}
       </Container>
@@ -215,7 +229,7 @@ function Reviews() {
             <figure key={r.name} className="flex flex-col rounded-xl border border-border bg-card p-6 shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-transform duration-300 hover:-translate-y-1">
               <div className="flex gap-1" aria-label="5 estrelas">
                 {[0, 1, 2, 3, 4].map((i) => (
-                  <Star key={i} className="size-4 fill-brand text-brand" />
+                  <StarIcon key={i} aria-hidden="true" weight="duotone" className="size-4 text-brand" />
                 ))}
               </div>
               <blockquote className="mt-4 grow whitespace-pre-line text-base leading-relaxed md:text-[15px] text-foreground">
@@ -235,9 +249,9 @@ function Reviews() {
 
 function About() {
   const points = [
-    { icon: Lightbulb, title: "Explico o problema", text: "Antes de mexer, mostro o que está acontecendo e respondo todas as dúvidas." },
-    { icon: ShieldCheck, title: "Cuido do seu material", text: "Mármore, metal dourado, cuba esculpida. Trabalho com proteção e atenção a cada peça." },
-    { icon: Sparkles, title: "Deixo tudo em ordem", text: "Ferramenta organizada e ambiente limpo quando eu vou embora." },
+    { icon: LightbulbIcon, title: "Explico o problema", text: "Antes de mexer, mostro o que está acontecendo e respondo todas as dúvidas." },
+    { icon: ShieldCheckIcon, title: "Cuido do seu material", text: "Mármore, metal dourado, cuba esculpida. Trabalho com proteção e atenção a cada peça." },
+    { icon: SparkleIcon, title: "Deixo tudo em ordem", text: "Ferramenta organizada e ambiente limpo quando eu vou embora." },
   ];
   return (
     <section id="sobre" className="scroll-mt-20 bg-background py-14 md:py-24">
@@ -255,6 +269,9 @@ function About() {
         <div>
           <Eyebrow>Sobre mim</Eyebrow>
           <h2 className="text-3xl font-extrabold leading-tight tracking-tight md:text-[2.25rem]">Prazer, eu sou o Leandro</h2>
+          <p className="mt-3 inline-flex rounded-full bg-surface px-3 py-1 text-sm font-semibold text-brand">
+            Parceiro técnico autorizado DOKA Bath Works
+          </p>
           <div className="mt-5 space-y-4 text-muted-foreground">
             <p>
               Trabalho com assistência técnica hidráulica aqui em Camboriú. Sei que, quando você me chama, está deixando eu mexer em um equipamento que custou caro e que faz parte da sua casa.
@@ -264,7 +281,7 @@ function About() {
           <div className="mt-8 grid gap-5 sm:grid-cols-3">
             {points.map(({ icon: Icon, title, text }) => (
               <div key={title}>
-                <Icon className="size-5 text-brand" />
+                <Icon aria-hidden="true" weight="light" className="size-5 text-brand" />
                 <h3 className="mt-3 text-base font-bold">{title}</h3>
                 <p className="mt-1 text-base text-muted-foreground md:text-sm">{text}</p>
               </div>
@@ -284,21 +301,21 @@ function Disposer() {
         <div className="order-2 md:order-1">
           <Eyebrow light>O serviço mais procurado</Eyebrow>
           <h2 className="text-3xl font-extrabold leading-tight tracking-tight md:text-[2.25rem]">
-            Assistência técnica de triturador de alimentos
+            Instalação e manutenção de torneiras
           </h2>
           <p className="mt-5 text-base text-primary-foreground/85">
-            Faço assistência técnica de trituradores de alimentos no local. Também faço a instalação do seu triturador novo.
+            Faço o atendimento no local, com instalação e manutenção de torneiras de bancada e de piso.
           </p>
-          <WhatsAppButton className="mt-9">Pedir estimativa do triturador</WhatsAppButton>
+          <WhatsAppButton className="mt-9">Pedir estimativa para torneiras</WhatsAppButton>
         </div>
         <div className="order-1 mx-auto w-full max-w-xs md:order-2 md:max-w-sm">
           <img
-            src={trituradorImg}
-            alt="Triturador de alimentos instalado sob cuba de cozinha"
-            width={894}
-            height={1785}
+            src={torneiraBancadaImg}
+            alt="Torneira cromada instalada em bancada de quartzo"
+            width={845}
+            height={1862}
             loading="lazy"
-            className="aspect-[3/5] w-full rounded-xl object-cover object-[50%_40%]"
+            className="aspect-[3/5] w-full rounded-xl object-cover object-[50%_25%]"
           />
         </div>
       </Container>
@@ -308,22 +325,49 @@ function Disposer() {
 
 function Services() {
   const list = [
-    { icon: ShowerHead, title: "Torneiras e misturadores", text: "Manutenção e instalação de torneiras e misturadores." },
-    { icon: Bath, title: "Cubas e metais sanitários", text: "Manutenção e instalação de cubas e metais sanitários." },
-    { icon: Toilet, title: "Caixas acopladas", text: "Manutenção de caixas acopladas de vasos sanitários." },
+    {
+      icon: ToiletIcon,
+      title: "Louças e metais sanitários",
+      text: "Instalação e manutenção de louças sanitárias (caixa acoplada, monobloco e automático) e de metais como papeleira, cabide e toalheiro.",
+    },
+    {
+      icon: ShowerIcon,
+      title: "Duchas, chuveiros e banheira de imersão",
+      text: "Instalação de duchas e chuveiros a gás e elétricos e de banheira de imersão.",
+    },
+    {
+      icon: DropIcon,
+      title: "Purificadores e osmose reversa",
+      text: "Instalação e manutenção de purificadores de água e de osmose reversa.",
+    },
+    {
+      icon: ForkKnifeIcon,
+      title: "Triturador de alimentos",
+      text: "Instalação de triturador de alimentos.",
+    },
+    {
+      icon: WashingMachineIcon,
+      title: "Máquinas de lavar",
+      text: "Instalação de máquinas de lavar roupa e louça.",
+    },
+    {
+      icon: FlameIcon,
+      title: "Cooktop e fogão a gás",
+      text: "Instalação de cooktop e fogões a gás.",
+    },
   ];
   return (
     <section className="bg-background py-14 md:py-24">
       <Container>
         <div className="max-w-2xl">
           <Eyebrow>Outros serviços</Eyebrow>
-          <h2 className="text-3xl font-extrabold leading-tight tracking-tight md:text-[2.25rem]">O cuidado vai além do triturador</h2>
+          <h2 className="text-3xl font-extrabold leading-tight tracking-tight md:text-[2.25rem]">O cuidado vai além das torneiras</h2>
         </div>
         <div className="mt-10 grid gap-6 md:grid-cols-3">
           {list.map((s) => (
             <article key={s.title} className="rounded-xl border border-border bg-card p-6 transition-transform duration-300 hover:-translate-y-1">
               <span className="flex size-11 items-center justify-center rounded-full bg-surface text-brand">
-                <s.icon className="size-5" />
+                <s.icon aria-hidden="true" weight="light" className="size-5" />
               </span>
               <div className="mt-5">
                 <h3 className="text-lg font-bold">{s.title}</h3>
@@ -347,12 +391,13 @@ function Gallery() {
     { img: gourmetDouradaImg, w: 480, h: 854, alt: "Cuba gourmet dourada com torneira de ducha em bancada clara" },
     { img: cubasApoioImg, w: 1425, h: 1104, alt: "Duas cubas de apoio com torneiras cromadas e luz quente" },
     { img: torneiraImg, w: 1061, h: 1483, alt: "Detalhe de misturador cromado e ducha em bancada de mármore" },
+    { img: vasoAutomaticoImg, w: 1254, h: 1254, alt: "Vaso sanitário automático branco com iluminação azul e controle remoto na parede" },
   ];
   return (
     <section id="trabalhos" className="scroll-mt-20 bg-surface py-14 md:py-24">
       <Container>
         <div className="mx-auto max-w-2xl text-center">
-                    <h2 className="text-3xl font-extrabold leading-tight tracking-tight md:text-[2.25rem]">Trabalhos realizados</h2>
+          <h2 className="text-3xl font-extrabold leading-tight tracking-tight md:text-[2.25rem]">Trabalhos realizados</h2>
           <p className="mt-4 text-muted-foreground">Fotos de serviços do Leandro.</p>
         </div>
         <div className="mt-10 columns-2 gap-3 md:columns-3 md:gap-5 [&>*]:mb-3 md:[&>*]:mb-5">
@@ -377,10 +422,10 @@ function Gallery() {
 
 function Steps() {
   const steps = [
-    { icon: WhatsAppIcon, title: "Chama no WhatsApp", text: "Me conta qual equipamento está com problema." },
-    { icon: Camera, title: "Manda foto ou descrição", text: "Com isso eu já passo a estimativa online." },
-    { icon: Home, title: "Atendimento no local", text: "Vou até a sua casa e resolvo com calma e cuidado." },
-    { icon: CreditCard, title: "Pagamento fácil", text: "No cartão de crédito ou por aproximação." },
+    { icon: <WhatsAppIcon className="size-5" />, title: "Chama no WhatsApp", text: "Me conta qual equipamento está com problema." },
+    { icon: <CameraIcon aria-hidden="true" weight="light" className="size-5" />, title: "Manda foto ou descrição", text: "Com isso eu já passo a estimativa online." },
+    { icon: <HouseIcon aria-hidden="true" weight="light" className="size-5" />, title: "Atendimento no local", text: "Vou até a sua casa e resolvo com calma e cuidado." },
+    { icon: <CreditCardIcon aria-hidden="true" weight="light" className="size-5" />, title: "Pagamento fácil", text: "No cartão, Pix ou dinheiro." },
   ];
   return (
     <section id="como-funciona" className="scroll-mt-20 bg-background py-14 md:py-24">
@@ -390,11 +435,11 @@ function Steps() {
           <h2 className="text-3xl font-extrabold leading-tight tracking-tight md:text-[2.25rem]">Do primeiro oi ao problema resolvido</h2>
         </div>
         <ol className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {steps.map(({ icon: Icon, title, text }, i) => (
+          {steps.map(({ icon, title, text }, i) => (
             <li key={title} className="rounded-xl border border-border bg-card p-6 transition-transform duration-300 hover:-translate-y-1">
               <div className="flex items-center justify-between">
                 <span className="flex size-11 items-center justify-center rounded-full bg-brand text-primary-foreground">
-                  <Icon className="size-5" />
+                  {icon}
                 </span>
                 <span className="font-display text-sm font-bold text-muted-foreground">0{i + 1}</span>
               </div>
@@ -419,7 +464,7 @@ function Contact() {
               Me chama no WhatsApp, conta o que está acontecendo e eu respondo com a estimativa. Obrigado pela confiança.
             </p>
             <p className="mt-6 flex items-center gap-2 text-sm font-medium">
-              <MapPin className="size-4 text-lime" /> Monte Alegre, Camboriú, SC
+              <MapPinIcon aria-hidden="true" weight="light" className="size-4 text-lime" /> Monte Alegre, Camboriú, SC
             </p>
           </div>
           <div className="flex flex-col items-start gap-5 md:items-end">
@@ -449,9 +494,11 @@ function Footer() {
           <p className="mt-1 text-sm text-primary-foreground/60">Camboriú, SC</p>
         </div>
         <div className="flex gap-3">
-          <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="flex size-10 items-center justify-center rounded-full bg-primary-foreground/10 transition-colors hover:bg-primary-foreground/20">
-            <WhatsAppIcon className="size-5" />
-          </a>
+          <WhatsAppDialogTrigger>
+            <button type="button" aria-label="WhatsApp" className="flex size-10 cursor-pointer items-center justify-center rounded-full bg-primary-foreground/10 transition-colors hover:bg-primary-foreground/20">
+              <WhatsAppIcon className="size-5" />
+            </button>
+          </WhatsAppDialogTrigger>
           <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="flex size-10 items-center justify-center rounded-full bg-primary-foreground/10 transition-colors hover:bg-primary-foreground/20">
             <InstagramIcon className="size-5" />
           </a>
@@ -464,40 +511,14 @@ function Footer() {
   );
 }
 
-function FloatingWhatsApp() {
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    const hero = document.getElementById("inicio");
-    if (!hero) return;
-    const io = new IntersectionObserver(([entry]) => setVisible(!(entry?.isIntersecting ?? true)), { threshold: 0 });
-    io.observe(hero);
-    return () => io.disconnect();
-  }, []);
-  return (
-    <a
-      href={WHATSAPP_URL}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label="Pedir estimativa no WhatsApp"
-      aria-hidden={!visible}
-      tabIndex={visible ? 0 : -1}
-      style={{ bottom: "max(1.25rem, env(safe-area-inset-bottom))" }}
-      className={`fixed right-5 z-50 flex h-14 items-center gap-2 rounded-full bg-lime px-5 font-bold text-lime-foreground shadow-lg transition-all duration-300 md:w-14 md:justify-center md:px-0 ${visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-4 opacity-0"}`}
-    >
-      <WhatsAppIcon className="size-6 shrink-0" />
-      <span className="md:hidden">Pedir estimativa</span>
-    </a>
-  );
-}
-
 function Index() {
   return (
     <>
       <Header />
       <main>
         <Hero />
-        <CredBar />
         <Reviews />
+        <CredBar />
         <About />
         <Disposer />
         <Services />
